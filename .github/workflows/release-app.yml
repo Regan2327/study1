@@ -1,0 +1,76 @@
+name: Build and release Synaptiq desktop app
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: Synaptiq-Linux-x86_64.tar.gz
+          - os: macos-latest
+            artifact: Synaptiq-macOS.zip
+          - os: windows-latest
+            artifact: Synaptiq-Windows-x86_64.zip
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install app and packager
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pyinstaller
+      - name: Package application
+        run: >-
+          pyinstaller --noconfirm --clean --windowed --name Synaptiq --paths .
+          --collect-all customtkinter --collect-all keyring
+          --collect-all google.genai synaptiq/main.py
+      - name: Archive Windows app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/Synaptiq -DestinationPath ${{ matrix.artifact }}
+      - name: Archive macOS app
+        if: runner.os == 'macOS'
+        run: ditto -c -k --sequesterRsrc --keepParent dist/Synaptiq.app ${{ matrix.artifact }}
+      - name: Archive Linux app
+        if: runner.os == 'Linux'
+        run: tar -czf ${{ matrix.artifact }} -C dist Synaptiq
+      - name: Upload app package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Synaptiq-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release-assets/* --title "Synaptiq $GITHUB_REF_NAME" --generate-notes --verify-tag

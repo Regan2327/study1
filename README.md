@@ -44,6 +44,16 @@ image formats, and common audio/video formats.
 python -m pytest
 ```
 
+## Download the desktop app
+
+Version tags (`v*`) build downloadable app packages for Windows, macOS, and
+Linux and publish them as GitHub Releases. Download the package for your
+operating system from the repository's **Releases** page, extract it, and launch
+the Synaptiq application inside. These packages run the full desktop app,
+including local material imports, SQLite storage, and review scheduling; Gemini
+features require your own API key, set as `GEMINI_API_KEY` or stored in your OS
+keychain. The database remains on your computer at `~/.synaptiq/synaptiq.db`.
+
 ## Browser demo
 
 The `docs/` directory contains a static interactive showcase with sample cards.
@@ -51,8 +61,6 @@ It runs entirely in the browser and does not send files or API keys to a server.
 The demo illustrates the review flow; importing text in the showcase creates an
 example card locally and does not call Gemini.
 
-To publish it, merge the project to the default branch and set **Settings →
-Pages → Build and deployment → Source** to **GitHub Actions**. The included
-workflow deploys on changes to `docs/`. The public URL will be
-`https://regan2327.github.io/study1/` after Pages is enabled and the deployment
-workflow succeeds.
+The browser demo is separate from the desktop app packages and does not include
+the app's full import or Gemini features. It is published on GitHub Pages when
+the Pages workflow runs.
