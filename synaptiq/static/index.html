@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0a0c">
+    <meta name="description" content="Import your course materials, generate flashcards, and study with spaced repetition.">
+    <title>Synaptiq — Study workspace</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Synaptiq home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SYNAPTIQ</span>
+        </a>
+        <div class="topbar-right">
+          <span class="service-status" id="service-status">Checking connection…</span>
+          <button class="button button-quiet" id="logout-button" type="button" hidden>Sign out</button>
+        </div>
+      </header>
+
+      <section class="login-panel panel" id="login-view" hidden>
+        <p class="eyebrow">PRIVATE STUDY SPACE</p>
+        <h1>Welcome back.</h1>
+        <p class="muted">Sign in to access your courses, materials, and study deck.</p>
+        <form id="login-form">
+          <label for="password-input">Site password</label>
+          <input id="password-input" type="password" autocomplete="current-password" required>
+          <button class="button button-primary" type="submit">Sign in</button>
+          <p class="form-error" id="login-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="workspace-view" hidden>
+        <div class="workspace">
+          <section class="panel study-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">YOUR STUDY SPACE</p>
+                <h1>Learn at your pace.</h1>
+              </div>
+              <span class="card-count" id="card-count">0 cards</span>
+            </div>
+
+            <div class="library-controls">
+              <label class="sr-only" for="course-select">Course</label>
+              <select id="course-select" aria-label="Course"></select>
+              <input id="new-course" maxlength="100" placeholder="New course" aria-label="New course name">
+              <button class="button button-outline" id="add-course" type="button">Add course</button>
+            </div>
+            <div class="library-controls secondary-controls">
+              <label class="sr-only" for="lecture-select">Lecture scope</label>
+              <select id="lecture-select" aria-label="Lecture scope"></select>
+              <input id="new-lecture" maxlength="160" placeholder="New lecture" aria-label="New lecture title">
+              <button class="button button-quiet" id="add-lecture" type="button">Add lecture</button>
+            </div>
+
+            <div class="import-row">
+              <input id="file-input" type="file" multiple accept=".pdf,.txt,.md,.docx,.pptx,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.mp4,.mov,.webm">
+              <button class="button button-outline" id="import-button" type="button">Import materials</button>
+              <button class="button button-primary" id="generate-button" type="button">Generate flashcards</button>
+            </div>
+            <p class="hint">PDF, TXT, Markdown, DOCX, PPTX, images, audio, and video · 100 MB total per import</p>
+
+            <div class="materials" aria-live="polite">
+              <div class="materials-heading">
+                <h2>Course materials</h2>
+                <span id="material-count">0 files</span>
+              </div>
+              <div id="material-list" class="material-list">
+                <p class="empty-inline">Choose a course to see its materials.</p>
+              </div>
+            </div>
+
+            <div class="card-stage" id="card-stage">
+              <div class="empty-state" id="empty-state">
+                <span class="empty-icon" aria-hidden="true">✦</span>
+                <h2>Your next study session starts here.</h2>
+                <p>Import course materials, then generate a deck of flashcards to review.</p>
+              </div>
+              <article class="flashcard" id="flashcard" hidden>
+                <div class="flashcard-meta">
+                  <span id="source-label">Study deck</span>
+                  <span id="progress-label">Ready for review</span>
+                </div>
+                <p class="card-side-label">QUESTION</p>
+                <h2 id="card-front"></h2>
+                <div class="answer" id="answer" hidden>
+                  <span class="answer-divider"></span>
+                  <p class="card-side-label">ANSWER</p>
+                  <p class="answer-text" id="card-back"></p>
+                </div>
+              </article>
+            </div>
+
+            <div class="review-controls" id="review-controls" hidden>
+              <button class="button button-quiet" id="show-answer" type="button">Show answer</button>
+              <div class="grade-buttons" id="grade-buttons" hidden>
+                <button class="button button-forgot" id="forgot" type="button">Forgot</button>
+                <button class="button button-recalled" id="recalled" type="button">Recalled</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel insights-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">SPACED REPETITION</p>
+                <h2>Predicted recall</h2>
+              </div>
+              <span class="chart-value" id="stability-label">1.0d</span>
+            </div>
+            <div class="chart-wrap">
+              <svg id="retention-chart" viewBox="0 0 520 310" role="img" aria-label="Predicted recall drops over time">
+                <g class="chart-grid">
+                  <line x1="58" y1="28" x2="500" y2="28"></line>
+                  <line x1="58" y1="88" x2="500" y2="88"></line>
+                  <line x1="58" y1="148" x2="500" y2="148"></line>
+                  <line x1="58" y1="208" x2="500" y2="208"></line>
+                  <line x1="58" y1="268" x2="500" y2="268"></line>
+                </g>
+                <g class="chart-labels">
+                  <text x="10" y="32">1.0</text>
+                  <text x="10" y="92">0.75</text>
+                  <text x="10" y="152">0.5</text>
+                  <text x="10" y="212">0.25</text>
+                  <text x="10" y="272">0.0</text>
+                  <text x="58" y="296">0</text>
+                  <text x="200" y="296">1</text>
+                  <text x="340" y="296">2</text>
+                  <text x="485" y="296">3</text>
+                  <text x="215" y="310">days since review</text>
+                </g>
+                <path class="chart-line" id="chart-line" d=""></path>
+              </svg>
+            </div>
+            <div class="insight-note">
+              <span class="insight-icon" aria-hidden="true">↗</span>
+              <p>Reviewing strengthens memory. Harder, more-overdue cards rise to the top of your queue.</p>
+            </div>
+            <div class="settings-note">
+              <strong>AI features</strong>
+              <p id="gemini-note">Checking Gemini configuration…</p>
+            </div>
+            <button class="button button-quiet export-button" id="export-button" type="button">Export deck as CSV</button>
+          </aside>
+        </div>
+
+        <section class="panel activity-panel" aria-label="Study activity">
+          <div class="activity-heading">
+            <div>
+              <p class="eyebrow">SESSION ACTIVITY</p>
+              <h2>Study log</h2>
+            </div>
+            <span class="activity-status"><span class="status-dot"></span><span id="activity-status">Ready</span></span>
+          </div>
+          <div class="activity-log" id="activity-log" aria-live="polite">
+            <p><time>NOW</time><span>Welcome to your Synaptiq study space.</span></p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span>Synaptiq · Your private study workspace</span>
+        <span>Free hosting can reset study data on restart; export your deck regularly.</span>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

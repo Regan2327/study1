@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: synaptiq-study1
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn synaptiq.webapp:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: SYNAPTIQ_ENV
+        value: production
+      - key: SYNAPTIQ_DB_PATH
+        value: /tmp/synaptiq/synaptiq.db
+      - key: SYNAPTIQ_PASSWORD
+        sync: false
+      - key: SYNAPTIQ_SESSION_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

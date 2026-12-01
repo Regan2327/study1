@@ -1,66 +1,63 @@
 # Synaptiq
 
-Synaptiq is a desktop study app that imports course materials, creates flashcards
-with Gemini, and schedules review using a spaced-repetition model.
+Synaptiq is a private study workspace for importing course materials, creating
+flashcards with Gemini, and scheduling reviews with a spaced-repetition model.
+The web app and desktop app share the same study engine.
 
 ## Requirements
 
 - Python 3.10 or later
 - Tk support for your Python installation (`python-tk` on some Linux distributions)
-- A Gemini API key to generate flashcards and process images, scanned PDFs, and
-  audio/video. Plain-text documents and searchable PDFs can be imported without a key.
+- A Gemini API key for card generation, scanned PDFs, images, and audio/video.
+  Plain-text documents, searchable PDFs, DOCX, and PPTX can be imported without a key.
 
-## Install
+## Run the website locally
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
+export SYNAPTIQ_PASSWORD="choose-a-private-password"
+export SYNAPTIQ_SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export GEMINI_API_KEY="your-api-key"
+uvicorn synaptiq.webapp:app --reload
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` instead.
+Open `http://127.0.0.1:8000` and sign in with `SYNAPTIQ_PASSWORD`. Keep the
+Gemini key and session secret in the server environment; they are never sent to
+the browser. Uploaded materials are processed on the server.
 
-## Run
+## Deploy the website
 
-Set `GEMINI_API_KEY` in the environment to enable Gemini features:
+The Render Blueprint configures the full web app, private password login, and
+SQLite storage. Deploy this repository with Render:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Regan2327/study1)
+
+Set `SYNAPTIQ_PASSWORD` and `GEMINI_API_KEY` when Render prompts for them; the
+session secret is generated automatically. The configured free service uses
+ephemeral storage, so its database and imported study data can be lost when
+Render restarts or redeploys the service. GitHub Pages forwards to the full
+Render app rather than publishing the old interactive demo.
+
+## Run the desktop app
 
 ```bash
 export GEMINI_API_KEY="your-api-key"
 synaptiq
 ```
 
-Alternatively, run `python -m synaptiq.main`. The application also reads a key
+Alternatively, run `python -m synaptiq.main`. The desktop app also reads a key
 from the operating system keychain when the environment variable is not set.
+Its SQLite database is stored at `~/.synaptiq/synaptiq.db`.
 
-The SQLite database is stored at `~/.synaptiq/synaptiq.db`. Add supported
-materials using **Add files**, choose a lecture scope, then generate and review
-flashcards. Supported extensions include PDF, TXT, Markdown, DOCX, PPTX, common
-image formats, and common audio/video formats.
+Version tags (`v*`) build downloadable desktop app packages for Windows,
+macOS, and Linux and publish them as GitHub Releases. Extract the package for
+your operating system and launch the Synaptiq application inside.
 
 ## Tests
 
 ```bash
 python -m pytest
 ```
-
-## Download the desktop app
-
-Version tags (`v*`) build downloadable app packages for Windows, macOS, and
-Linux and publish them as GitHub Releases. Download the package for your
-operating system from the repository's **Releases** page, extract it, and launch
-the Synaptiq application inside. These packages run the full desktop app,
-including local material imports, SQLite storage, and review scheduling; Gemini
-features require your own API key, set as `GEMINI_API_KEY` or stored in your OS
-keychain. The database remains on your computer at `~/.synaptiq/synaptiq.db`.
-
-## Browser demo
-
-The `docs/` directory contains a static interactive showcase with sample cards.
-It runs entirely in the browser and does not send files or API keys to a server.
-The demo illustrates the review flow; importing text in the showcase creates an
-example card locally and does not call Gemini.
-
-The browser demo is separate from the desktop app packages and does not include
-the app's full import or Gemini features. It is published on GitHub Pages when
-the Pages workflow runs.

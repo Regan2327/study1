@@ -38,6 +38,7 @@ class ImportJob:
     state: JobState = JobState.QUEUED
     message: str = ""
     document_id: int | None = None
+    source_path: str | None = None
 
 
 def hash_file(path: Path) -> str:
@@ -67,12 +68,17 @@ class ImportQueue:
         self._lock = threading.Lock()
         self._worker: threading.Thread | None = None
 
-    def submit(self, path: Path | str, lecture_id: int | None = None) -> ImportJob:
+    def submit(
+        self,
+        path: Path | str,
+        lecture_id: int | None = None,
+        source_path: str | None = None,
+    ) -> ImportJob:
         """Queue a file. Unsupported types are rejected immediately."""
         path = Path(path)
         kind_for(path)  # raises UnsupportedFormatError before anything is queued
         with self._lock:
-            job = ImportJob(self._next_id, path, lecture_id)
+            job = ImportJob(self._next_id, path, lecture_id, source_path=source_path)
             self._next_id += 1
             self._jobs[job.id] = job
         self._pending.put(job)
@@ -105,7 +111,7 @@ class ImportQueue:
             job.document_id = self._repo.add_document(
                 digest,
                 job.path.stem,
-                str(job.path),
+                job.source_path or str(job.path),
                 chunks,
                 kind=kind_for(job.path),
                 lecture_id=job.lecture_id,
