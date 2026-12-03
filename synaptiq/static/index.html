@@ -141,6 +141,21 @@
               <span class="insight-icon" aria-hidden="true">↗</span>
               <p>Reviewing strengthens memory. Harder, more-overdue cards rise to the top of your queue.</p>
             </div>
+            <section class="progress-panel" aria-labelledby="progress-title">
+              <div class="progress-heading">
+                <div>
+                  <p class="eyebrow">YOUR PROGRESS</p>
+                  <h2 id="progress-title">Review history</h2>
+                </div>
+              </div>
+              <div class="progress-metrics" aria-live="polite">
+                <div><span>Total reviews</span><strong id="review-total">0</strong></div>
+                <div><span>Recall accuracy</span><strong id="review-accuracy">—</strong></div>
+                <div><span>Study days</span><strong id="study-days">0</strong></div>
+              </div>
+              <p class="trend-label">Last 7 days</p>
+              <div id="review-trend" class="review-trend" role="list" aria-label="Reviews per day for the last seven days"></div>
+            </section>
             <div class="settings-note">
               <strong>AI features</strong>
               <p id="gemini-note">Checking Gemini configuration…</p>

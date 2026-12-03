@@ -4,6 +4,9 @@ Synaptiq is a private study workspace for importing course materials, creating
 flashcards with Gemini, and scheduling reviews with a spaced-repetition model.
 The web app and desktop app share the same study engine.
 
+The website's review history shows lifetime review count, recall accuracy, study
+days, and daily activity for the past week.
+
 ## Requirements
 
 - Python 3.10 or later

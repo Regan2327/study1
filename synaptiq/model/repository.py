@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from synaptiq.model.database import Database
@@ -207,6 +207,40 @@ class Repository:
                 "INSERT INTO reviews (card_id, recalled) VALUES (?, ?)",
                 (card.card_id, 1 if recalled else 0),
             )
+
+    def review_stats(self, as_of: date | None = None) -> dict[str, object]:
+        """Summarize review history and daily review counts for the trailing week."""
+        today = as_of or datetime.now(timezone.utc).date()
+        start = today - timedelta(days=6)
+        totals = self._db.fetchone(
+            "SELECT COUNT(*) AS total_reviews, "
+            "COALESCE(SUM(recalled), 0) AS recalled_reviews, "
+            "COUNT(DISTINCT date(reviewed_at)) AS study_days "
+            "FROM reviews"
+        )
+        daily_rows = self._db.fetchall(
+            "SELECT date(reviewed_at) AS review_date, COUNT(*) AS reviews "
+            "FROM reviews WHERE date(reviewed_at) BETWEEN ? AND ? "
+            "GROUP BY date(reviewed_at)",
+            (start.isoformat(), today.isoformat()),
+        )
+        counts = {row["review_date"]: row["reviews"] for row in daily_rows}
+        total_reviews = totals["total_reviews"]
+        recalled_reviews = totals["recalled_reviews"]
+        return {
+            "total_reviews": total_reviews,
+            "recall_rate": (
+                round(recalled_reviews / total_reviews * 100, 1) if total_reviews else None
+            ),
+            "study_days": totals["study_days"],
+            "daily_reviews": [
+                {
+                    "date": (start + timedelta(days=offset)).isoformat(),
+                    "reviews": counts.get((start + timedelta(days=offset)).isoformat(), 0),
+                }
+                for offset in range(7)
+            ],
+        }
 
     def export_deck_csv(self, path: Path | str) -> int:
         cards = self.load_cards()
