@@ -377,6 +377,10 @@ def create_app() -> FastAPI:
             "total_count": len(repo.load_cards()),
         }
 
+    @app.get("/api/stats", dependencies=[Depends(require_login)])
+    def study_stats(request: Request) -> dict[str, object]:
+        return request.app.state.repo.review_stats()
+
     @app.post("/api/cards/{card_id}/review", dependencies=[Depends(require_login)])
     def review_card(card_id: int, body: ReviewBody, request: Request) -> dict[str, object]:
         repo: Repository = request.app.state.repo

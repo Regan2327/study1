@@ -36,6 +36,14 @@
 
       <section id="workspace-view" hidden>
         <div class="workspace">
+          <nav class="panel feature-nav" aria-label="Study features">
+            <p class="eyebrow">FEATURES</p>
+            <a href="#study-session">Study</a>
+            <a href="#course-library">Course library</a>
+            <a href="#progress">Progress</a>
+            <a href="#ai-tools">AI &amp; exports</a>
+          </nav>
+
           <section class="panel study-panel">
             <div class="section-heading">
               <div>
@@ -45,37 +53,39 @@
               <span class="card-count" id="card-count">0 cards</span>
             </div>
 
-            <div class="library-controls">
-              <label class="sr-only" for="course-select">Course</label>
-              <select id="course-select" aria-label="Course"></select>
-              <input id="new-course" maxlength="100" placeholder="New course" aria-label="New course name">
-              <button class="button button-outline" id="add-course" type="button">Add course</button>
-            </div>
-            <div class="library-controls secondary-controls">
-              <label class="sr-only" for="lecture-select">Lecture scope</label>
-              <select id="lecture-select" aria-label="Lecture scope"></select>
-              <input id="new-lecture" maxlength="160" placeholder="New lecture" aria-label="New lecture title">
-              <button class="button button-quiet" id="add-lecture" type="button">Add lecture</button>
-            </div>
-
-            <div class="import-row">
-              <input id="file-input" type="file" multiple accept=".pdf,.txt,.md,.docx,.pptx,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.mp4,.mov,.webm">
-              <button class="button button-outline" id="import-button" type="button">Import materials</button>
-              <button class="button button-primary" id="generate-button" type="button">Generate flashcards</button>
-            </div>
-            <p class="hint">PDF, TXT, Markdown, DOCX, PPTX, images, audio, and video · 100 MB total per import</p>
-
-            <div class="materials" aria-live="polite">
-              <div class="materials-heading">
-                <h2>Course materials</h2>
-                <span id="material-count">0 files</span>
+            <div class="library-section" id="course-library">
+              <div class="library-controls">
+                <label class="sr-only" for="course-select">Course</label>
+                <select id="course-select" aria-label="Course"></select>
+                <input id="new-course" maxlength="100" placeholder="New course" aria-label="New course name">
+                <button class="button button-outline" id="add-course" type="button">Add course</button>
               </div>
-              <div id="material-list" class="material-list">
-                <p class="empty-inline">Choose a course to see its materials.</p>
+              <div class="library-controls secondary-controls">
+                <label class="sr-only" for="lecture-select">Lecture scope</label>
+                <select id="lecture-select" aria-label="Lecture scope"></select>
+                <input id="new-lecture" maxlength="160" placeholder="New lecture" aria-label="New lecture title">
+                <button class="button button-quiet" id="add-lecture" type="button">Add lecture</button>
+              </div>
+
+              <div class="import-row">
+                <input id="file-input" type="file" multiple accept=".pdf,.txt,.md,.docx,.pptx,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.mp4,.mov,.webm">
+                <button class="button button-outline" id="import-button" type="button">Import materials</button>
+                <button class="button button-primary" id="generate-button" type="button">Generate flashcards</button>
+              </div>
+              <p class="hint">PDF, TXT, Markdown, DOCX, PPTX, images, audio, and video · 100 MB total per import</p>
+
+              <div class="materials" aria-live="polite">
+                <div class="materials-heading">
+                  <h2>Course materials</h2>
+                  <span id="material-count">0 files</span>
+                </div>
+                <div id="material-list" class="material-list">
+                  <p class="empty-inline">Choose a course to see its materials.</p>
+                </div>
               </div>
             </div>
 
-            <div class="card-stage" id="card-stage">
+            <div class="card-stage" id="study-session">
               <div class="empty-state" id="empty-state">
                 <span class="empty-icon" aria-hidden="true">✦</span>
                 <h2>Your next study session starts here.</h2>
@@ -141,11 +151,28 @@
               <span class="insight-icon" aria-hidden="true">↗</span>
               <p>Reviewing strengthens memory. Harder, more-overdue cards rise to the top of your queue.</p>
             </div>
-            <div class="settings-note">
-              <strong>AI features</strong>
-              <p id="gemini-note">Checking Gemini configuration…</p>
+            <section class="progress-panel" id="progress" aria-labelledby="progress-title">
+              <div class="progress-heading">
+                <div>
+                  <p class="eyebrow">YOUR PROGRESS</p>
+                  <h2 id="progress-title">Review history</h2>
+                </div>
+              </div>
+              <div class="progress-metrics" aria-live="polite">
+                <div><span>Total reviews</span><strong id="review-total">0</strong></div>
+                <div><span>Recall accuracy</span><strong id="review-accuracy">—</strong></div>
+                <div><span>Study days</span><strong id="study-days">0</strong></div>
+              </div>
+              <p class="trend-label">Last 7 days</p>
+              <div id="review-trend" class="review-trend" role="list" aria-label="Reviews per day for the last seven days"></div>
+            </section>
+            <div class="tools-section" id="ai-tools">
+              <div class="settings-note">
+                <strong>AI features</strong>
+                <p id="gemini-note">Checking Gemini configuration…</p>
+              </div>
+              <button class="button button-quiet export-button" id="export-button" type="button">Export deck as CSV</button>
             </div>
-            <button class="button button-quiet export-button" id="export-button" type="button">Export deck as CSV</button>
           </aside>
         </div>
 

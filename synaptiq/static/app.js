@@ -32,6 +32,10 @@ const elements = {
   recalled: document.querySelector("#recalled"),
   chart: document.querySelector("#chart-line"),
   stability: document.querySelector("#stability-label"),
+  reviewTotal: document.querySelector("#review-total"),
+  reviewAccuracy: document.querySelector("#review-accuracy"),
+  studyDays: document.querySelector("#study-days"),
+  reviewTrend: document.querySelector("#review-trend"),
   geminiNote: document.querySelector("#gemini-note"),
   export: document.querySelector("#export-button"),
   activity: document.querySelector("#activity-log"),
@@ -209,9 +213,43 @@ async function refreshCards() {
   renderCard();
 }
 
+async function refreshStats() {
+  const stats = await api("/api/stats");
+  elements.reviewTotal.textContent = String(stats.total_reviews);
+  elements.reviewAccuracy.textContent = stats.recall_rate === null
+    ? "—"
+    : `${Math.round(stats.recall_rate)}%`;
+  elements.studyDays.textContent = String(stats.study_days);
+  const peak = Math.max(1, ...stats.daily_reviews.map((day) => day.reviews));
+  elements.reviewTrend.replaceChildren();
+  for (const day of stats.daily_reviews) {
+    const row = document.createElement("div");
+    row.className = "review-trend-row";
+    row.setAttribute("role", "listitem");
+    const date = new Date(`${day.date}T00:00:00Z`);
+    const label = date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+    const dayLabel = document.createElement("span");
+    dayLabel.textContent = label;
+    const track = document.createElement("span");
+    track.className = "review-trend-track";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("span");
+    bar.className = "review-trend-bar";
+    bar.style.width = `${(day.reviews / peak) * 100}%`;
+    track.append(bar);
+    const count = document.createElement("span");
+    count.className = "review-trend-count";
+    count.textContent = String(day.reviews);
+    row.setAttribute("aria-label", `${label}: ${day.reviews} reviews`);
+    row.append(dayLabel, track, count);
+    elements.reviewTrend.append(row);
+  }
+}
+
 async function refreshApp() {
   await refreshLibrary();
   await refreshCards();
+  await refreshStats();
   state.jobTimer = window.setInterval(refreshJobs, 1800);
   await refreshJobs();
 }
@@ -337,6 +375,7 @@ async function grade(recalled) {
     });
     log(`${recalled ? "Recalled" : "Forgot"}: ${card.front}`, "REVIEW");
     await refreshCards();
+    await refreshStats();
   } catch (error) {
     toast(error.message);
   } finally {

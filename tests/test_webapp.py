@@ -26,8 +26,14 @@ def test_full_web_study_flow_is_authenticated_and_persistent(tmp_path, monkeypat
     monkeypatch.setattr(webapp, "GeminiClient", FakeGeminiClient)
 
     with TestClient(webapp.create_app()) as client:
-        assert "Study workspace" in client.get("/").text
+        page = client.get("/").text
+        assert "Study workspace" in page
+        assert 'aria-label="Study features"' in page
+        for section in ("study-session", "course-library", "progress", "ai-tools"):
+            assert f'href="#{section}"' in page
+            assert f'id="{section}"' in page
         assert client.get("/api/library").status_code == 401
+        assert client.get("/api/stats").status_code == 401
         assert client.post("/api/login", json={"password": "wrong"}).status_code == 401
         assert client.post(
             "/api/login", json={"password": "private-test-password"}
@@ -73,6 +79,11 @@ def test_full_web_study_flow_is_authenticated_and_persistent(tmp_path, monkeypat
         assert client.post(
             f"/api/cards/{card['id']}/review", json={"recalled": True}
         ).status_code == 200
+        stats = client.get("/api/stats").json()
+        assert stats["total_reviews"] == 1
+        assert stats["recall_rate"] == 100.0
+        assert stats["study_days"] == 1
+        assert len(stats["daily_reviews"]) == 7
         assert "What is a cell?" in client.get("/api/export.csv").text
         assert client.post("/api/logout").json() == {"authenticated": False}
         assert client.get("/api/library").status_code == 401
