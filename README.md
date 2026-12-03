@@ -5,7 +5,8 @@ flashcards with Gemini, and scheduling reviews with a spaced-repetition model.
 The web app and desktop app share the same study engine.
 
 The website's review history shows lifetime review count, recall accuracy, study
-days, and daily activity for the past week.
+days, and daily activity for the past week. Its feature navigation links directly
+to the study session, course library, progress, and AI/export tools.
 
 ## Requirements
 

@@ -43,7 +43,11 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .service-status { display: inline-flex; align-items: center; gap: 8px; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(0,255,204,.72); }
 .panel { border: 1px solid rgba(255,255,255,.055); border-radius: 16px; background: linear-gradient(145deg, rgba(255,255,255,.018), transparent 45%), var(--panel); box-shadow: 0 16px 48px rgba(0,0,0,.18); }
-.workspace { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(300px,.8fr); gap: 16px; }
+.workspace { display: grid; grid-template-columns: 170px minmax(0,1.7fr) minmax(280px,.8fr); gap: 16px; align-items: start; }
+.feature-nav { position: sticky; top: 16px; display: grid; align-content: start; gap: 5px; padding: 16px 10px; }
+.feature-nav .eyebrow { margin: 0 8px 5px; }
+.feature-nav a { padding: 10px 11px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); font-size: 11px; font-weight: 600; text-decoration: none; }
+.feature-nav a:hover, .feature-nav a:focus-visible { border-color: rgba(0,255,204,.18); background: var(--accent-soft); color: var(--accent); }
 .study-panel, .insights-panel { min-width: 0; padding: 22px; }
 .section-heading { gap: 14px; }
 .section-heading h1, .section-heading h2, .activity-heading h2 { margin: 0; font-weight: 650; letter-spacing: -.035em; }
@@ -149,6 +153,10 @@ input::placeholder { color: #647570; }
 @media (max-width: 920px) {
   .app-shell { width: min(100% - 28px,680px); padding-top: 16px; }
   .workspace { grid-template-columns: 1fr; }
+  .feature-nav { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px; }
+  .feature-nav .eyebrow { flex: 0 0 100%; margin: 0 8px 2px; }
+  .feature-nav a { padding: 8px 10px; }
+  .insights-panel { grid-column: auto; }
   .study-panel, .insights-panel { padding: 18px; }
 }
 

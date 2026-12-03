@@ -26,7 +26,12 @@ def test_full_web_study_flow_is_authenticated_and_persistent(tmp_path, monkeypat
     monkeypatch.setattr(webapp, "GeminiClient", FakeGeminiClient)
 
     with TestClient(webapp.create_app()) as client:
-        assert "Study workspace" in client.get("/").text
+        page = client.get("/").text
+        assert "Study workspace" in page
+        assert 'aria-label="Study features"' in page
+        for section in ("study-session", "course-library", "progress", "ai-tools"):
+            assert f'href="#{section}"' in page
+            assert f'id="{section}"' in page
         assert client.get("/api/library").status_code == 401
         assert client.get("/api/stats").status_code == 401
         assert client.post("/api/login", json={"password": "wrong"}).status_code == 401
